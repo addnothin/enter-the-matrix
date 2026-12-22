@@ -1,5 +1,4 @@
-class ShapeError(ValueError):
-    pass
+from .error import ShapeError
 
 class Matrix:
     """Construct a class matrix, stores lists of datas"""
