@@ -69,10 +69,7 @@ class Vector:
         """Return the dot product between vectors"""
         if self.shape != vec.shape:
             raise ShapeError("Dot product between two different size vector is prohibited")
-        sums = 0
-        for v1, v2 in zip(self.data, vec.data):
-            sums += v1 * v2
-        return sums
+        return sum(v1 * v2 for v1, v2 in zip(self.data, vec.data))
 
 
     def norm_1(self) -> float:
