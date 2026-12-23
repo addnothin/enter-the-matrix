@@ -1,4 +1,4 @@
-from .error import ShapeError
+from .error import *
 
 class Vector:
     """Construct a class vector, stores datas"""
@@ -35,3 +35,19 @@ class Vector:
         if not isinstance(scl, (complex | float | int)):
             raise TypeError(f"{scl} is not a number")
         self.data = [i * scl for i in self.data]
+
+    @staticmethod
+    def linear_combination(lst_vec: list[Vector], lst_scl: list):
+        """Create a vector based on a linear combination between lst_vec and lst_scl"""
+        if not lst_vec or not lst_scl:
+            raise EmptyParameterError("Empty parameter")
+
+        if len(lst_vec) != len(lst_scl):
+            raise ShapeError("Combination of the parameters must be on the same length")
+
+        sums = Vector([0.] * len(lst_vec[0]))
+        for vec, scl in zip(lst_vec, lst_scl):
+            temp = Vector(vec)
+            temp.scl(scl)
+            sums.add(temp)
+        return sums
