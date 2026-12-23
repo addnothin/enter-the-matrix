@@ -75,6 +75,19 @@ class Vector:
         return sums
 
 
+    def norm_1(self) -> float:
+        """Return Taxicab norm, the sum of all absolute value of the vector"""
+        return sum(abs(i) for i in self.data)
+
+    def norm(self) -> float:
+        """Return Euclidean norm, the root of the dot product from it self"""
+        return self.dot(self) ** 0.5
+
+    def norm_inf(self) -> float:
+        """Return supremum norm, the highest absolute value of the vector"""
+        return max((abs(i) for i in self.data), default=0)
+
+
     @staticmethod
     def linear_combination(lst_vec: list[Vector], lst_scl: list):
         """Create a vector based on a linear combination between lst_vec and lst_scl"""
