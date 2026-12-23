@@ -76,7 +76,5 @@ class Vector:
 
         sums = Vector([0.] * len(lst_vec[0]))
         for vec, scl in zip(lst_vec, lst_scl):
-            temp = Vector(vec)
-            temp.scl(scl)
-            sums.add(temp)
+            sums += vec * scl
         return sums
