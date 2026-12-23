@@ -65,6 +65,16 @@ class Vector:
         self.data = temp.data
 
 
+    def dot(self, vec:Vector):
+        """Return the dot product between vectors"""
+        if self.shape != vec.shape:
+            raise ShapeError("Dot product between two different size vector is prohibited")
+        sums = 0
+        for v1, v2 in zip(self.data, vec.data):
+            sums += v1 * v2
+        return sums
+
+
     @staticmethod
     def linear_combination(lst_vec: list[Vector], lst_scl: list):
         """Create a vector based on a linear combination between lst_vec and lst_scl"""
