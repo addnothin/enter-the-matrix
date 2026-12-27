@@ -30,7 +30,6 @@ class Vector:
             raise ShapeError("Addition between two different size vector is prohibited")
         return Vector([i + j for i, j in zip(self.data, other.data)])
 
-
     def __sub__(self, other: Vector):
         """Subtraction with operator between two vectors"""
         if not isinstance(other, Vector):
@@ -38,7 +37,6 @@ class Vector:
         if self.shape != other.shape:
             raise ShapeError("Subtraction between two different size vector is prohibited")
         return Vector([i - j for i, j in zip(self.data, other.data)])
-
 
     def __mul__(self, other: (complex | float | int)):
         """Multiplication with operator between a vector and a scalar"""
@@ -52,12 +50,10 @@ class Vector:
         temp = self + vec
         self.data = temp.data
 
-
     def sub(self, vec: Vector):
         """Subtraction between two vector of the same shape"""
         temp = self - vec
         self.data = temp.data
-
 
     def scl(self, scl: (complex | float | int)):
         """Scaling of vector by a number"""
