@@ -86,3 +86,10 @@ class Matrix:
             raise ShapeError(f"The two shapes do not match, left:{self.shape}, right:{mat.shape}")
         return Matrix([[Vector(a).dot(Vector(b)) for b in zip(*mat.data)] for a in self.data])
         # return Matrix([[Vector(self.data[a]).dot(Vector([col[b] for col in mat.data])) for b in range(mat.shape[1])] for a in range(self.shape[0])])
+
+
+    def trace(self):
+        """Calculate the trace of a matrix"""
+        if self.shape[0] != self.shape[1]:
+            raise ShapeError("Matrix must be square to output a trace")
+        return sum(data[i] for i, data in enumerate(self.data))
