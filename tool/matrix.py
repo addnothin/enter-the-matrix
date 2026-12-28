@@ -58,17 +58,24 @@ class Matrix:
         return Matrix([[dx * other for dx in dy ] for dy in self.data])
 
 
-    def add(self, mtx: Matrix):
+    def add(self, mat: Matrix):
         """Addition between two matrices of the same shape"""
-        temp = self + mtx
+        temp = self + mat
         self.data = temp.data
 
-    def sub(self, mtx: Matrix):
+    def sub(self, mat: Matrix):
         """Subtraction between two matrices of the same shape"""
-        temp = self - mtx
+        temp = self - mat
         self.data = temp.data
 
     def scl(self, scl: (complex | float | int)):
         """Scaling of matrix by a number"""
         temp = self * scl
         self.data = temp.data
+
+
+    def mul_vec(self, vec: Vector) -> Vector:
+        """Multiplication of a matrix with a vector"""
+        if self.shape[1] != vec.shape[0]:
+            raise ShapeError(f"The two shape do not match, mat:{self.shape}, vec:{vec.shape}")
+        return Vector([vec.dot(Vector(row)) for row in self.data])
