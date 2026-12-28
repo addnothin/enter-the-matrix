@@ -79,3 +79,10 @@ class Matrix:
         if self.shape[1] != vec.shape[0]:
             raise ShapeError(f"The two shape do not match, mat:{self.shape}, vec:{vec.shape}")
         return Vector([vec.dot(Vector(row)) for row in self.data])
+
+    def mul_mat(self, mat: Matrix) -> Matrix:
+        """Multiplication of two matrices"""
+        if self.shape[1] != mat.shape[0]:
+            raise ShapeError(f"The two shapes do not match, left:{self.shape}, right:{mat.shape}")
+        return Matrix([[Vector(a).dot(Vector(b)) for b in zip(*mat.data)] for a in self.data])
+        # return Matrix([[Vector(self.data[a]).dot(Vector([col[b] for col in mat.data])) for b in range(mat.shape[1])] for a in range(self.shape[0])])
