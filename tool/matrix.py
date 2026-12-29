@@ -93,3 +93,8 @@ class Matrix:
         if self.shape[0] != self.shape[1]:
             raise ShapeError("Matrix must be square to output a trace")
         return sum(data[i] for i, data in enumerate(self.data))
+
+
+    def transpose(self) -> Matrix:
+        """Return the transposition of the matrix"""
+        return Matrix(b for b in zip(*self.data))
