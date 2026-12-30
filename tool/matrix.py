@@ -1,6 +1,37 @@
 from .vector import Vector
 from .error import ShapeError
 
+def _find_nzero(mat: Matrix, pivot_row: int, pivot_col: int) -> int | None:
+    """Search only below the current pivot row, and return a row that is non-zero"""
+    nrows = mat.shape[0]
+    for row in range(pivot_row, nrows):
+        if mat.data[row][pivot_col] != 0:
+            return row
+    return None
+
+def _row_swap(mat: Matrix, pivot_row: int, nzero_row: int):
+    """Swap a matrix current pivot row with another none zero row"""
+    mat.data[pivot_row], mat.data[nzero_row] = mat.data[nzero_row], mat.data[pivot_row]
+
+def _divide_pivot(mat: Matrix, pivot_row: int, pivot_col: int):
+    """Divide the whole row with the pivot"""
+    denom = mat[pivot_row][pivot_col]
+    ncols = mat.shape[1]
+    for col in range(ncols):
+        mat.data[pivot_row][col] /= denom
+
+def _eliminate(mat: Matrix, pivot_row: int, pivot_col: int):
+    """Subtract all rows (expect pivot row), with the first number of the current row in line wiht pivot_col as the denom, between the current row and the pivot row multiplied with the denom.
+    R2 - denom[row][pcol] * R1"""
+    nrows = mat.shape[0]
+    ncols = mat.shape[1]
+    for row in range(nrows):
+        if row == pivot_row:
+            continue
+        factor = mat.data[row][pivot_col]
+        for col in range(ncols):
+            mat.data[row][col] = mat.data[row][col] - factor * mat.data[pivot_row][col]
+
 class Matrix:
     """Construct a class matrix, stores lists of datas"""
     def __init__(self, data: list[list]):
@@ -98,3 +129,20 @@ class Matrix:
     def transpose(self) -> Matrix:
         """Return the transposition of the matrix"""
         return Matrix(b for b in zip(*self.data))
+
+
+    def row_echelon(self) -> Matrix:
+        """Return a matrix in a reduced row-echelon form"""
+        copy = Matrix(self.data)
+        nrows = self.shape[0]
+        ncols = self.shape[1]
+        pivot_row = 0
+        for col in range(ncols):
+            nzero_row = _find_nzero(copy, pivot_row, col)
+            if nzero_row is None:
+                continue
+            _row_swap(copy, pivot_row, nzero_row)
+            _divide_pivot(copy, pivot_row, col)
+            _eliminate(copy, pivot_row, col)
+            pivot_row += 1
+        return copy
