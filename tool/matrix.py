@@ -1,6 +1,9 @@
 from .vector import Vector
 from .error import ShapeError
 
+def _issquare(mat: Matrix) -> bool:
+    return mat.shape[0] == mat.shape[1]
+
 def _find_nzero(mat: Matrix, pivot_row: int, pivot_col: int) -> int | None:
     """Search only below the current pivot row, and return a row that is non-zero"""
     nrows = mat.shape[0]
@@ -20,7 +23,7 @@ def _divide_pivot(mat: Matrix, pivot_row: int, pivot_col: int):
     for col in range(ncols):
         mat.data[pivot_row][col] /= denom
 
-def _eliminate(mat: Matrix, pivot_row: int, pivot_col: int):
+def _gauss_jordan_eliminate(mat: Matrix, pivot_row: int, pivot_col: int):
     """Subtract all rows (expect pivot row), with the first number of the current row in line wiht pivot_col as the denom, between the current row and the pivot row multiplied with the denom.
     R2 - denom[row][pcol] * R1"""
     nrows = mat.shape[0]
@@ -29,6 +32,15 @@ def _eliminate(mat: Matrix, pivot_row: int, pivot_col: int):
         if row == pivot_row:
             continue
         factor = mat.data[row][pivot_col]
+        for col in range(ncols):
+            mat.data[row][col] = mat.data[row][col] - factor * mat.data[pivot_row][col]
+
+def _gaussian_eliminate(mat: Matrix, pivot_row: int, pivot_col: int):
+    """Perform the Gaussain elimination with all row below the current pivot row"""
+    nrows = mat.shape[0]
+    ncols = mat.shape[1]
+    for row in range(pivot_row + 1, nrows):
+        factor = mat.data[row][pivot_col] / mat.data[pivot_row][pivot_col]
         for col in range(ncols):
             mat.data[row][col] = mat.data[row][col] - factor * mat.data[pivot_row][col]
 
@@ -143,6 +155,27 @@ class Matrix:
                 continue
             _row_swap(copy, pivot_row, nzero_row)
             _divide_pivot(copy, pivot_row, col)
-            _eliminate(copy, pivot_row, col)
+            _gauss_jordan_eliminate(copy, pivot_row, col)
             pivot_row += 1
         return copy
+
+
+    def determinant(self):
+        """Return the determinant form a square matrix by Gaussian elimination"""
+        if not _issquare(self):
+            raise ShapeError("Cannot compute the determinant from a non-square matrix")
+        copy = Matrix(self.data)
+        ncols = self.shape[1]
+        pivot_row = 0
+        det = 1
+        for col in range(ncols):
+            nzero_row = _find_nzero(copy, pivot_row, col)
+            if nzero_row is None:
+                return 0
+            if nzero_row != pivot_row:
+                _row_swap(copy, pivot_row, nzero_row)
+                det *= -1
+            _gaussian_eliminate(copy, pivot_row, col)
+            det *= copy.data[pivot_row][col]
+            pivot_row += 1
+        return det
