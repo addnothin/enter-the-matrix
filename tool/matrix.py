@@ -200,3 +200,9 @@ class Matrix:
             _gauss_jordan_eliminate(copy, pivot_row, col)
             pivot_row += 1
         return Matrix([i[nlen:] for i in copy.data])
+
+
+    def rank(self) -> int:
+        """Return the rank of the matrix"""
+        copy = self.row_echelon()
+        return sum(0 if all(i == 0 for i in j) else 1 for j in copy.data)
