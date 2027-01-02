@@ -3,3 +3,6 @@ class ShapeError(ValueError):
 
 class EmptyParameterError(Exception):
     pass
+
+class DeterminantError(Exception):
+    pass

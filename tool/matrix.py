@@ -1,5 +1,5 @@
 from .vector import Vector
-from .error import ShapeError
+from .error import ShapeError, DeterminantError
 
 def _issquare(mat: Matrix) -> bool:
     return mat.shape[0] == mat.shape[1]
@@ -43,6 +43,11 @@ def _gaussian_eliminate(mat: Matrix, pivot_row: int, pivot_col: int):
         factor = mat.data[row][pivot_col] / mat.data[pivot_row][pivot_col]
         for col in range(ncols):
             mat.data[row][col] = mat.data[row][col] - factor * mat.data[pivot_row][col]
+
+def _identity(nlen: int) -> Matrix:
+    """Return an identity matrix with various range"""
+    return Matrix([[1 if i == j else 0 for j in range(nlen)] for i in range(nlen)])
+
 
 class Matrix:
     """Construct a class matrix, stores lists of datas"""
@@ -179,3 +184,19 @@ class Matrix:
             det *= copy.data[pivot_row][col]
             pivot_row += 1
         return det
+
+
+    def inverse(self) -> Matrix:
+        """Return the inverse matrix form a square matrix by performing a Gauss-Jordan elimination"""
+        if not self.determinant():
+            raise DeterminantError("This matrix is irreversible")
+        pivot_row = 0
+        nlen = self.shape[0]
+        copy = Matrix([l + r for l, r in zip(self.data, _identity(nlen))])
+        for col in range(nlen):
+            nzero_row = _find_nzero(copy, pivot_row, col)
+            _row_swap(copy, pivot_row, nzero_row)
+            _divide_pivot(copy, pivot_row, col)
+            _gauss_jordan_eliminate(copy, pivot_row, col)
+            pivot_row += 1
+        return Matrix([i[nlen:] for i in copy.data])
